@@ -411,3 +411,7 @@ button.howl{border:0;background:none;cursor:pointer;display:grid;justify-items:c
 .wotd{padding:16px 18px;border-radius:20px;background:var(--surface2)}.wotd.big{padding:24px}.wotd p{margin:0 0 6px}.wes{font-size:1.4rem;font-weight:900}.wotd.big .wes{font-size:2rem}
 .wen{font-weight:800;color:var(--pri)}.wex{color:var(--mut)}.ws1{font-style:italic;font-weight:700}.ws2{color:var(--mut);font-size:.92rem}
 .wprev{display:grid;gap:8px}.wprev summary{cursor:pointer;padding:10px 14px;border-radius:14px;background:var(--surface);border:2px solid var(--line)}.wprev details[open] summary{margin-bottom:8px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.mod{padding:14px 16px;border-radius:18px;border:2px solid var(--line);background:var(--surface)}.mod.pic{border-color:#F1A97E}
+.mod p{margin:0 0 4px}.mes{font-weight:900;font-size:1.08rem}.mlit{font-style:italic;color:var(--mut)}.mmean{font-weight:800;color:var(--pri)}.muse{font-size:.9rem;color:var(--mut)}
+.qw.mq{font-size:1.4rem}
