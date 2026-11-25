@@ -46,7 +46,7 @@ Object.assign(TABIC,{'med-class':'🗂️','med-cats':'🧠','med-defs':'🔎','
 VIEWS.push({id:'medio',u:'Medio',t:'El medio ambiente',en:'Environment',ic:'🌍',desc:'págs. 89-91',blocks:['med-class','med-cats','med-defs','med-anto','med-words']});
 addXS('Medio',MSENT);addXG('Medio',MGRP);
 /* ---------- order units by book chapter; the card description is just the chapter ---------- */
-(function(){const CH={comida:1,ciudad:3,cuerpo:4,medio:11,ropa:15,vivienda:22};
+(function(){const CH={deporte:5,comida:1,ciudad:3,cuerpo:4,medio:11,ropa:15,vivienda:22};
 VIEWS.forEach(v=>{v.desc=CH[v.id]?'Capítulo '+CH[v.id]:'Capítulo ?'});
 VIEWS.sort((a,b)=>(CH[a.id]||999)-(CH[b.id]||999));
 const U={};VIEWS.forEach(v=>{if(UNAMES[v.u])U[v.u]=UNAMES[v.u]});Object.keys(UNAMES).forEach(k=>{if(!U[k])U[k]=UNAMES[k]});
