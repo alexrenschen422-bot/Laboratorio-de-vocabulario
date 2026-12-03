@@ -12,12 +12,14 @@ const fmtT=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 let MG=null;
 function mgNew(){const p=shuf(gPool(GU.match)).slice(0,9);MG={t0:0,sec:0,sel:null,done:0,miss:0,end:false,
  tiles:shuf(p.flatMap((x,i)=>[{i,s:'es',t:x.es},{i,s:'en',t:x.en}]))}}
-function mgBody(){if(!MG)mgNew();const b=gBest()['match_'+GU.match];
- return `<div class="ghead">${gUnitSel('match')}<span class="gstat">⏱️ <b id="mgt">${fmtT(MG.sec)}</b></span><span class="gstat">❌ <b>${MG.miss}</b></span><span class="gstat">🏅 ${b!=null?fmtT(b):'—'}</span></div>
- ${MG.end?`<div class="qcard done"><p class="qw">🎉 ${fmtT(MG.sec)}</p><p class="qk">${MG.rec?'¡Nuevo récord! 🏅':'¡Muy bien!'} · ${MG.miss} ${MG.miss==1?'error':'errores'}</p><div class="row"><button class="btn pri big" data-mg="again">🔁 Otra vez<small>Play again</small></button></div></div>`:''}
- <div class="mgrid">${MG.tiles.map((x,k)=>`<button class="mtile ${x.s}${x.gone?' gone':''}${MG.sel===k?' sel':''}" data-mt="${k}"${x.gone?' disabled':''}>${esc(x.t)}</button>`).join('')}</div>
- <p class="sub">Toca una palabra en español y su traducción en inglés. ${tEn('Tap a Spanish word and its English match.')}</p>`}
+function mgHead(){const b=gBest()['match_'+GU.match];return `<span class="gstat">⏱️ <b id="mgt">${fmtT(MG.sec)}</b></span><span class="gstat">✅ <b id="mgd">${MG.done}</b>/9</span><span class="gstat">❌ <b id="mgm">${MG.miss}</b></span><span class="gstat">🏅 ${b!=null?fmtT(b):'—'}</span>`}
+function mgBody(){if(!MG)mgNew();
+ return `<div class="ghead">${gUnitSel('match')}</div><div class="mgbox"><div class="mghead" id="mgh">${mgHead()}</div>
+ <div class="mgrid">${MG.tiles.map((x,k)=>`<button class="mtile ${x.s}${x.gone?' done':''}" data-mt="${k}"${x.gone?' disabled':''}><i>${x.s=='es'?'ES':'EN'}</i><span>${esc(x.t)}</span></button>`).join('')}</div>
+ ${MG.end?`<div class="mgend"><p class="qw">🎉 ${fmtT(MG.sec)}</p><p class="qk">${MG.rec?'¡Nuevo récord! 🏅':'¡Muy bien!'} · ${MG.miss} ${MG.miss==1?'error':'errores'}</p><button class="btn pri big" data-mg="again">🔁 Otra vez<small>Play again</small></button></div>`:''}</div>
+ <p class="sub">Toca una palabra en español 🇪🇸 y su traducción en inglés 🇬🇧. ${tEn('Tap a Spanish word and its English match.')}</p>`}
 function mgDraw(){const e=$('#mg');if(e)e.innerHTML=mgBody()}
+function mgHeadDraw(){const h=$('#mgh');if(h)h.innerHTML=mgHead()}
 BL['g-match']={label:'Parejas',noUnit:1,render(){return {t:'Parejas',en:'Match game',icon:'🧩',noCheck:1,noBank:1,noNew:1,body:`<div id="mg">${mgBody()}</div>`}}};
 /* ---------- 2. Contrarreloj: 60 seconds ---------- */
 let SG=null;
@@ -115,10 +117,13 @@ setInterval(()=>{if(MG&&MG.t0&&!MG.end){MG.sec=(Date.now()-MG.t0)/1000;const e=$
 document.addEventListener('change',e=>{const s=e.target.closest('[data-gu]');if(!s)return;const g=s.dataset.gu;GU[g]=s.value;if(g=='match'){mgNew();mgDraw()}if(g=='speed'){SG=null;sgDraw()}if(g=='hang'){hgNew();hgDraw()}});
 document.addEventListener('click',e=>{let t;
  if(t=e.target.closest('[data-mt]')){if(!MG||MG.end)return;const k=+t.dataset.mt,x=MG.tiles[k];if(x.gone)return;if(!MG.t0)MG.t0=Date.now();
-  if(MG.sel===null||MG.sel===k||MG.tiles[MG.sel].s==x.s){MG.sel=MG.sel===k?null:k;if(x.s=='es'&&MG.sel===k)say(x.t);mgDraw();return}
-  const y=MG.tiles[MG.sel];if(y.i==x.i){x.gone=y.gone=true;MG.sel=null;MG.done++;
-   if(MG.done==9){MG.end=true;MG.sec=(Date.now()-MG.t0)/1000;const r=gSetBest('match_'+GU.match,Math.round(MG.sec),true);MG.rec=r.rec;addStars(MG.rec?6:3);confetti()}mgDraw()}
-  else{MG.miss++;const a=$(`[data-mt="${MG.sel}"]`),b2=t;MG.sel=null;[a,b2].forEach(z=>z&&z.classList.add('nope'));setTimeout(mgDraw,450)}return}
+  const tile=i=>$(`[data-mt="${i}"]`);
+  if(MG.sel===null||MG.sel===k||MG.tiles[MG.sel].s==x.s){if(MG.sel!==null){const o=tile(MG.sel);if(o)o.classList.remove('sel')}MG.sel=MG.sel===k?null:k;if(MG.sel===k){t.classList.add('sel');if(x.s=='es')say(x.t)}return}
+  const j=MG.sel,y=MG.tiles[j],a=tile(j);MG.sel=null;
+  if(y.i==x.i){x.gone=y.gone=true;MG.done++;[a,t].forEach(z=>{z.classList.remove('sel');z.classList.add('right')});mgHeadDraw();
+   setTimeout(()=>{[a,t].forEach(z=>{z.classList.remove('right');z.classList.add('done');z.disabled=true});
+    if(MG.done==9){MG.end=true;MG.sec=(Date.now()-MG.t0)/1000;const r=gSetBest('match_'+GU.match,Math.round(MG.sec),true);MG.rec=r.rec;addStars(MG.rec?6:3);confetti();mgDraw()}},520)}
+  else{MG.miss++;[a,t].forEach(z=>{z.classList.remove('sel');z.classList.add('wrong')});mgHeadDraw();setTimeout(()=>{[a,t].forEach(z=>z.classList.remove('wrong'))},560)}return}
  if(t=e.target.closest('[data-mg]')){mgNew();mgDraw();return}
  if(t=e.target.closest('[data-sg]')){SG={t0:Date.now(),sec:0,ok:0,end:false,q:sgQ()};sgDraw();return}
  if(t=e.target.closest('[data-sgo]')){if(!SG||SG.end||SG.lock)return;const o=SG.q.o[+t.dataset.sgo],ok=o.es==SG.q.a.es;t.classList.add(ok?'ok':'bad');
